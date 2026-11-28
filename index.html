@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Adaptations Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+  /* Layout: one centred column styled like a lab notebook page. Particle-dot masthead, white answer cards, cyan progress. */
+  :root{
+    --bg:#E9F2F8;
+    --card:#FFFFFF;
+    --ink:#10283C;
+    --muted:#54697B;
+    --line:#CFDDE8;
+    --soft:#DDE9F2;
+    --accent:#22C3D6;
+    --accent-ink:#0B2233;
+    --accent-soft:#D3F4F8;
+    --accent-text:#0A6270;
+    --primary:#0F6FB5;
+    --primary-ink:#FFFFFF;
+    --primary-soft:#DCEBF8;
+    --good:#14805A;
+    --good-soft:#DDF3EA;
+    --bad:#BC3A3A;
+    --bad-soft:#FBE4E2;
+    --part:#0A6270;
+    --part-soft:#D3F4F8;
+    --grid:rgba(15,111,181,.16);
+    --particle:#E0388A;
+    --f-display:'Bricolage Grotesque','Noto Sans TC',system-ui,sans-serif;
+    --f-body:'Figtree','Noto Sans TC',system-ui,-apple-system,sans-serif;
+    --f-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+    --bg:#0B161F;
+    --card:#13222D;
+    --ink:#E8F1F8;
+    --muted:#9BB0C0;
+    --line:#243746;
+    --soft:#1A2E3B;
+    --accent:#3DD6E8;
+    --accent-ink:#07202B;
+    --accent-soft:#123743;
+    --accent-text:#7BE7F2;
+    --primary:#6CB8F0;
+    --primary-ink:#0B161F;
+    --primary-soft:#17334A;
+    --good:#47D9A5;
+    --good-soft:#12362B;
+    --bad:#FF8F8A;
+    --bad-soft:#3E1B1B;
+    --part:#7BE7F2;
+    --part-soft:#123743;
+    --grid:rgba(108,184,240,.18);
+    --particle:#FF7BB8;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0B161F;
+    --card:#13222D;
+    --ink:#E8F1F8;
+    --muted:#9BB0C0;
+    --line:#243746;
+    --soft:#1A2E3B;
+    --accent:#3DD6E8;
+    --accent-ink:#07202B;
+    --accent-soft:#123743;
+    --accent-text:#7BE7F2;
+    --primary:#6CB8F0;
+    --primary-ink:#0B161F;
+    --primary-soft:#17334A;
+    --good:#47D9A5;
+    --good-soft:#12362B;
+    --bad:#FF8F8A;
+    --bad-soft:#3E1B1B;
+    --part:#7BE7F2;
+    --part-soft:#123743;
+    --grid:rgba(108,184,240,.18);
+    --particle:#FF7BB8;
+    color-scheme:dark;
+  }
+
+  body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;margin:0;
+       padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+       padding-block:0 40px;-webkit-text-size-adjust:100%}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+  #root{max-width:760px;margin:0 auto}
+  button{font-family:inherit;cursor:pointer}
+  button:disabled{cursor:not-allowed}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .rise{animation:rise .22s ease-out both}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .bob{animation:bob 2.6s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){.rise,.bob{animation:none}*{transition:none!important}}
+
+  /* particle-dot masthead (replaces the blueprint grid) */
+  .blueprint{background-color:var(--card);
+    background-image:radial-gradient(circle,var(--grid) 2.2px,transparent 2.8px);
+    background-size:24px 24px}
+  .diagbox{width:100%;max-width:260px;border:1px solid var(--line);border-radius:14px;background:var(--soft);overflow:hidden}
+  .diagbox svg,.pdiag{display:block;width:100%;height:auto;background:var(--soft)}
+  .pdiag{border-radius:10px}
+  /* Key Points page */
+  .nt h2{font-family:var(--f-display);font-weight:800;font-size:20px;margin:30px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+  .nt h2:first-child{margin-top:0}
+  .nt h3{font-family:var(--f-display);font-weight:800;font-size:16px;margin:0 0 6px}
+  .nt .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;font-size:15px;line-height:1.65}
+  .nt .ngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:10px 0}
+  .nt .ngrid .box{margin:0}
+  .nt ul,.nt ol{margin:6px 0;padding-left:20px}
+  .nt ul{list-style:disc}.nt ol{list-style:decimal}
+  .nt b.k{color:var(--accent-text);font-family:var(--f-mono);font-size:13px;font-weight:600;letter-spacing:.02em}
+  .nt .zh{display:block;color:var(--muted);font-size:.92em;margin-top:4px}
+  .nt .wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  .nt table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+  .nt td,.nt th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  .nt th{background:var(--primary-soft);color:var(--primary);font-family:var(--f-mono);font-size:12px;letter-spacing:.04em}
+  .nt tr:last-child td{border-bottom:0}
+  .nt .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:600;margin-top:8px}
+  .nt .flow .st{background:var(--primary);color:var(--primary-ink);border-radius:10px;padding:4px 12px}
+  .nt .flow small{color:var(--muted);font-weight:500;font-size:12px}
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    colors: {
+      bg:'var(--bg)', card:'var(--card)', ink:'var(--ink)', muted:'var(--muted)', line:'var(--line)', soft:'var(--soft)',
+      accent:'var(--accent)', accentink:'var(--accent-ink)', accentsoft:'var(--accent-soft)', accenttext:'var(--accent-text)',
+      primary:'var(--primary)', primaryink:'var(--primary-ink)', primarysoft:'var(--primary-soft)',
+      good:'var(--good)', goodsoft:'var(--good-soft)', bad:'var(--bad)', badsoft:'var(--bad-soft)',
+      part:'var(--part)', partsoft:'var(--part-soft)'
+    },
+    fontFamily: { display:['var(--f-display)'], mono:['var(--f-mono)'] }
+  } } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.7/babel.min.js"></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useRef } = React;
+
+/* ===== DATA: Chapter 3 Adaptations ===== */
+/* [word, 中文, definition, example] */
+var V4=[
+['adaptations','適應特徵','characteristics that a living thing has to survive in the environment it lives in','e.g. a camel’s hump and a cactus’s thick, fleshy stem'],
+['camouflage','偽裝／保護色','blend into the surroundings','e.g. a tiger hiding in tall grass, or a leafy seadragon among underwater plants'],
+['insulates','隔熱保暖','prevents heat loss to the surroundings','e.g. a polar bear’s thick fur and layer of fats keep it warm'],
+['pollinators','傳粉者','animals that help transfer pollen from the anther to the stigma of the same or another flower','e.g. insects and birds visiting flowers']
+];
+var VB=[
+['survive','存活','to stay alive in difficult conditions','e.g. camels survive in the desert'],
+['hump','駝峰','the large lump on a camel’s back where it stores fats','e.g. the camel stores fats in its hump for extra energy'],
+['padded','有肉墊的','having thick, soft pads on the feet','e.g. wide, padded feet stop a camel sinking into soft sand'],
+['fleshy','肉質的（多肉的）','thick and soft, able to hold water','e.g. a cactus has a thick, fleshy stem'],
+['store','儲存','to keep something so that it can be used later','e.g. a cactus stores water; a camel stores fats'],
+['waterproof','防水的','does not let water pass through','e.g. a beaver’s waterproof coat and a water lily’s waterproof leaves'],
+['hollow','中空的','with an empty space inside','e.g. a water lily has a hollow stem filled with air'],
+['glide','滑行','to move smoothly and easily over a surface','e.g. a pond skater glides over the water surface'],
+['transfer','傳送／轉移','to move something from one place to another','e.g. pollinators transfer pollen from flower to flower'],
+['venom','毒液','poison made by some animals that is used to poison their prey','e.g. a king cobra and a tarantula use venom'],
+['vision','視覺（視野）','the ability to see; how much you can see around you','e.g. eyes on the sides of the head give prey a wider vision'],
+['limbs','四肢','the arms, legs or other parts of the body that an animal uses to move','e.g. a tortoise draws its head and limbs into its shell']
+];
+function mask(e,w){return e.split(new RegExp(w,"ig")).join("___");}
+function gen(list,mode,offs){return list.map(function(w,i){var n=list.length,all=[w].concat(offs.map(function(o){return list[(i+o)%n];}));
+ var ex='答案是 '+w[0]+'（'+w[1]+'）：'+w[2]+'。'+w[3]+'。';
+ if(mode==="d")return ['b','Which definition matches “'+w[0]+'”?',all.map(function(x){return x[2];}),w[0]+'（'+w[1]+'）：'+w[2]+'。'+w[3]+'。'];
+ if(mode==="z")return ['b','Which English word means “'+w[1]+'”?',all.map(function(x){return x[0];}),ex];
+ if(mode==="e")return ['a','Which word does this example show? “'+mask(w[3],w[0])+'”',all.map(function(x){return x[0];}),ex];
+ return ['b','Which word matches this definition: “'+w[2]+'”?',all.map(function(x){return x[0];}),ex];});}
+function mk(r){return {lv:r[0],q:r[1],opts:r[2],ex:r[3],a:r[4]||0,dg:r[5]||null};}
+function T(s,t,ex,lv){return [lv||'b','True or False: '+s,['True','False'],ex,t?0:1];}
+var Q={};
+Q.A1=gen(V4,"d",[1,2,3]).concat(gen(V4,"w",[1,2,3]),gen(V4,"e",[1,2,3]),gen(V4,"z",[1,2,3])).map(mk);
+Q.A2=gen(VB,"w",[1,5,9]).concat(gen(VB,"z",[2,6,10]),gen(VB,"e",[3,7,11])).map(mk);
+Q.A3=[
+['b','Why is it difficult to live in a hot and dry environment such as a desert?',['There is little water and food available','There is too much water','There is too much food','There is too much snow'],'沙漠又熱又乾，水和食物都很少，所以生物需要特別的適應特徵。'],
+['b','The camel stores ___ in its hump.',['fats','water','sand','air'],'駝峰儲存的是脂肪（fats），不是水。'],
+['b','How does the fat stored in a camel’s hump help it?',['It gives extra energy so the camel can survive long periods without food','It keeps the camel cool','It stores water for drinking','It stops the camel sinking into sand'],'駝峰的脂肪提供額外能量，讓駱駝能很久不吃東西。'],
+['b','Why can a camel close its nostrils?',['To prevent breathing in sand','To keep itself cool','To smell better','To drink water'],'關閉鼻孔可避免吸入沙子。'],
+['b','What do a camel’s long eyelashes do?',['Keep sand from getting into its eyes','Help it see in the dark','Keep it warm','Help it find water'],'長睫毛擋住沙子，保護眼睛。'],
+['b','Why does a camel have wide, padded feet?',['To prevent itself from sinking into the soft sand','To run on ice','To swim in water','To climb trees'],'寬大有肉墊的腳讓駱駝不會陷進鬆軟的沙裡。'],
+['b','Which adaptation helps a cactus reduce water loss?',['Needle-like leaves','Broad, flat leaves','A hollow stem','Brightly coloured petals'],'仙人掌的針狀葉子可減少水分散失。'],
+['b','Why is a cactus’s stem very thick and fleshy?',['So that it can store water','So that it can float','So that it can attract insects','So that it can shed snow'],'粗厚多肉的莖可儲存水分。'],
+['b','A cactus has long roots that spread out under the soil. How does this help?',['It absorbs water and nutrients from a larger area','It stores fats','It protects the cactus from animals','It keeps the cactus warm'],'長根向外延伸，可從更大範圍吸收水和養分。'],
+['b','Besides reducing water loss, the cactus’s needle-like leaves also ___.',['protect it from being eaten by animals','help it float on water','attract pollinators','keep snow off it'],'針狀葉子也能保護仙人掌不被動物吃掉。'],
+['a','A plant has thick, fleshy stems and needle-like leaves. Which environment is it most likely adapted to?',['A hot and dry desert','A cold polar area','A pond','A swamp'],'厚多肉的莖可儲水、針狀葉減少水分散失，都是沙漠植物的特徵。'],
+['a','A new animal has very long eyelashes, nostrils it can close and wide padded feet. Where does it most likely live?',['In a sandy desert','In a pond','At the North Pole','In a swamp'],'這三個特徵分別對付沙子和鬆軟的沙地，最可能住在沙漠。']
+].map(mk);
+Q.A4=[
+['b','Why is it hard for living things to find food and water at the North and South Poles?',['Most of the water is frozen','There is too much rain','There are too many plants','The ground is too hot'],'極地非常寒冷，大部分的水都結冰了。'],
+['b','What does a polar bear’s thick fur and layer of fats under its skin do?',['It insulates the bear so it loses less heat','It helps the bear swim faster','It stops the bear slipping on ice','It helps the bear hide in snow'],'厚毛和脂肪層隔熱，讓北極熊散失較少熱量、保持溫暖。'],
+['b','The layer of fats keeps a polar bear warm because it ___.',['prevents heat loss to the surroundings','makes more heat','absorbs water','makes the bear lighter'],'insulates＝防止熱量散失到周圍環境。'],
+['b','Why can a polar bear close its nostrils when it swims?',['To prevent breathing in water, so it can stay underwater for a long time','To stay warm','To smell its prey','To keep sand out'],'關閉鼻孔避免吸進水，因此能在水下待很久。'],
+['b','The polar bear has large feet covered with thick, black pads. How does this help?',['It prevents the bear from slipping on ice','It helps the bear float','It keeps the bear cool','It stores fats'],'大腳掌和厚墊可防止在冰上滑倒。'],
+['b','Why do some trees have a thick bark in cold places?',['To protect themselves from the extreme cold','To store water','To attract pollinators','To float'],'厚樹皮保護樹木免受極度寒冷的傷害。'],
+['b','Why do some trees shed all their leaves in winter?',['To reduce water loss to the environment','To catch more snow','To attract insects','To keep warm'],'落葉可減少水分散失到環境中。'],
+['b','Why are some trees shaped like cones?',['It prevents snow from staying on them for a long time','It helps them float','It helps them store water','It protects them from sand'],'圓錐形讓雪不容易堆在樹上。'],
+['b','Cone-shaped trees do not shed their leaves. Their leaves are ___.',['needle-like to help reduce water loss','large and flat','hollow','brightly coloured'],'它們的葉子是針狀，可減少水分散失，所以不必落葉。'],
+['a','Which pair is correctly matched?',['Thick fur and layer of fats – keeps warm','Black pads – stays underwater','Closing nostrils – stops slipping on ice','Thick bark – floats on water'],'毛與脂肪保暖；大腳掌墊防滑；關鼻孔可潛水；厚樹皮抗寒。'],
+['a','Which adaptation helps plants reduce water loss in both hot and cold environments?',['Needle-like leaves','Thick bark','A layer of fats','Webbed feet'],'仙人掌（沙漠）和針葉樹（寒帶）都有針狀葉子減少水分散失。'],
+['a','An animal has thick fur and a thick layer of fats under its skin. Where does it most likely live?',['A very cold environment','A hot desert','A pond','A tropical garden'],'厚毛與脂肪層是保暖的適應特徵。'],
+T('Cone-shaped trees shed all their leaves in winter.',false,'圓錐形樹不落葉，葉子是針狀；落光葉子的是另一類樹。')
+].map(mk);
+Q.A5=[
+['b','Which of these are wet environments?',['Ponds, rivers, oceans and swamps','Deserts and polar areas','Gardens and classrooms','Roads and rooftops'],'wet environments 包含池塘、河流、海洋和沼澤。'],
+['b','Why does a fish have a long, narrow body?',['To help it swim faster in water','To help it float on land','To store water','To keep warm'],'細長的身體讓魚游得更快。'],
+['b','What do the gills of a fish allow it to do?',['Take in oxygen underwater','Swim forward swiftly','Keep warm','Float on the surface'],'魚鰓讓魚在水中吸收氧氣。'],
+['b','The fins and tail of a fish help it to ___.',['swim forward swiftly in water','breathe underwater','stay afloat','keep warm'],'魚鰭和尾巴幫助魚快速向前游。'],
+['b','A beaver lives in a swamp. What does its waterproof coat do?',['Keeps it warm in the cold water','Helps it fly','Stores water','Helps it hide'],'防水的毛皮讓海狸在冷水中保暖。'],
+['b','Which features help a beaver swim?',['Webbed hind feet and a paddle-shaped tail','Long needle-like leaves','Gills and fins','Thick bark'],'海狸有蹼的後腳與槳狀尾巴，利於游泳。'],
+['b','Why does a water lily have a hollow stem filled with air?',['To stay afloat on the water surface','To store fats','To attract insects','To reduce water loss'],'充滿空氣的中空莖讓睡蓮浮在水面。'],
+['b','Why does a water lily have broad, waterproof leaves?',['To receive enough sunlight to make food','To store water','To stay warm','To swim faster'],'寬大防水的葉子可接收足夠陽光製造養分。'],
+['b','How does a pond skater move over the surface of the water?',['Its long paddle-like legs help it glide over the surface','It swims with fins','It flies with wings','It sinks and walks on the bottom'],'水黽（pond skater）靠長長的槳狀腳在水面上滑行。'],
+['a','Tech Talk: an underwater glue is modelled after which animal’s adaptation?',['Mussels','Beavers','Camels','Polar bears'],'科學家研究貽貝（mussels）如何在水下附著，發明了水下膠水。'],
+['a','What is the underwater glue used for?',['Fixing cracks in aquariums and swimming pool floors','Making fish swim faster','Feeding animals','Keeping plants warm'],'這種膠水可用來修補水族箱和游泳池地板的裂縫。'],
+['a','Which is NOT an adaptation for living in water?',['Wide, padded feet to stop sinking into sand','Gills to take in oxygen','Webbed feet for swimming','A hollow stem filled with air'],'寬大有肉墊的腳是駱駝在沙漠的適應特徵。'],
+T('Fish use gills to take in oxygen underwater.',true,'正確。'),
+['a','Why do animals living in different environments look so different?',['Each is adapted to survive in its own environment','They all eat the same food','They are all the same age','They are born at different times'],'不同環境需要不同的適應特徵，所以外形不同。']
+].map(mk);
+Q.B1=[
+['b','Pollinators are animals that ___.',['help transfer pollen from the anther to the stigma','carry seeds in their fur','eat flowers','store water'],'pollinators 幫忙把花粉從花藥傳到柱頭。'],
+['b','Why are the petals of some flowers brightly coloured?',['To attract insects and birds','To store water','To protect the flower from the cold','To help the flower float'],'鮮豔的花瓣吸引昆蟲和鳥。'],
+['b','Some pollinators are attracted to the ___ or nectar in flowers.',['scent','roots','bark','thorns'],'有些傳粉者被花的香氣（scent）或花蜜吸引。'],
+['b','Some flowers give off a bad smell. Which animals do they attract?',['Flies or beetles','Bees and butterflies','Camels','Polar bears'],'有些花散發臭味吸引蒼蠅或甲蟲。'],
+['b','How do pollen grains move from one flower to another?',['They stick onto the pollinators’ bodies as they travel','The pollinators eat them','They float on water','The pollinators plant them'],'花粉粒黏在傳粉者身上，被帶到另一朵花上。'],
+['b','Pollination is the transfer of pollen from the ___ to the ___.',['anther; stigma','stigma; anther','petal; sepal','root; stem'],'花粉從花藥（anther）傳到柱頭（stigma）。'],
+['b','Which of these animals can be a pollinator?',['A bee','A tortoise','A camel','A polar bear'],'蜜蜂等昆蟲是傳粉者。'],
+['b','Why do flowering plants need adaptations to attract pollinators?',['So that pollen can be transferred between flowers','So that they can store water','So that they can float','So that they can hide'],'有傳粉者幫忙，花粉才能被帶到柱頭上，完成授粉。'],
+['a','A flower has dull petals but a strong rotting smell. Which animals is it most likely to attract?',['Flies or beetles','Butterflies only','Birds only','Bees only'],'臭味花吸引蒼蠅或甲蟲。'],
+['a','Which feature is NOT used to attract pollinators?',['Needle-like leaves','Brightly coloured petals','A sweet scent','Nectar'],'針狀葉是減少水分散失，不是吸引傳粉者。'],
+['a','How does a flowering plant attract pollinators? (Check Your Learning)',['Brightly coloured petals, scent or nectar','Thick bark and needle-like leaves','Hollow stem and waterproof leaves','Spines and hard shells'],'亮色花瓣、香氣和花蜜都能吸引傳粉者。'],
+T('Some flowers give off a bad smell to attract flies or beetles.',true,'正確。'),
+T('Pollinators help move pollen from the stigma to the anther.',false,'方向相反：是從花藥傳到柱頭。')
+].map(mk);
+Q.B2=[
+['b','Why do seeds need to be dispersed away from the parent plant?',['So that they can grow healthily','So that they can store water','So that they can attract pollinators','So that they can float'],'離母株遠一點，種子才能健康成長。'],
+['b','The dandelion fruit is light and feathery. How is it dispersed?',['Carried over long distances by the wind','Carried by water','Eaten by animals','Stuck to fur'],'蒲公英的果實輕而有絨毛，被風帶到遠方。'],
+['b','The shorea fruit has wing-like structures. How does this help?',['It stays afloat in the air longer','It floats on water','It sticks to fur','It stores water'],'翅膀狀構造讓果實在空中停留更久。'],
+['b','Seeds dispersed by water (like a coconut) have ___.',['waterproof outer coverings and a hollow core','hooks and stiff hairs','sweet, fleshy fruit','wing-like structures'],'防水外殼和中空核心讓種子浮在水面。'],
+['b','Why does a hollow core help a seed dispersed by water?',['It helps the seed float on the water surface','It helps the seed stick to fur','It makes the seed sweet','It helps the seed fly'],'中空使種子能浮在水面上。'],
+['b','Why do some plants have sweet, fleshy fruit?',['To attract animals to eat them','To attract bees to the flower','To float on water','To reduce water loss'],'甜美多肉的果實吸引動物來吃。'],
+['b','How are seeds dispersed when an animal eats a fleshy fruit?',['The animal leaves the seeds behind or passes them out in its droppings','The seeds are blown away','The seeds are washed away','The seeds are stuck to its fur'],'動物把種子留下，或從糞便排出，種子就被散播了。'],
+['b','Some fruits have hooks or stiff hairs. How are they dispersed?',['They cling onto animals’ fur or feathers and are carried away','They are blown by wind','They float on water','They are eaten'],'鉤刺或硬毛讓果實黏在動物的毛或羽毛上被帶走。'],
+['a','Which fruit is most likely dispersed by wind?',['A light and feathery fruit','A fruit with hooks','A sweet, fleshy fruit','A fruit with a waterproof coat'],'輕又有絨毛或翅膀的果實靠風傳播。'],
+['a','Which fruit is most likely dispersed by water?',['A fruit with a waterproof coat and a hollow core','A fruit with small hooks','A feathery fruit','A sweet, fleshy fruit'],'防水＋中空，可漂浮傳播。'],
+['a','A fruit is covered with small hooks. How is it most likely dispersed?',['By clinging onto an animal’s fur','By the wind','By water','By being eaten'],'有鉤的果實黏附在動物身上。'],
+['a','Which is correctly matched?',['Sweet, fleshy fruit – eaten by animals','Hooks – carried by wind','Feathery fruit – carried by water','Waterproof coat – eaten by animals'],'多肉果實給動物吃；鉤刺黏毛；絨毛靠風；防水靠水。'],
+T('Seeds dispersed by water have waterproof outer coverings.',true,'正確。'),
+T('The dandelion fruit is heavy, so it falls straight down.',false,'蒲公英果實輕而有絨毛，被風吹得很遠。')
+].map(mk);
+Q.C1=[
+['b','Predators need to hunt for food to survive. They are adapted to ___.',['detect, catch and kill their prey','hide from other animals','store water','float on water'],'掠食者的適應特徵幫助牠們偵測、捕捉、殺死獵物。'],
+['b','Which sharp sense helps owls hunt at night?',['Hearing','Sight','Smell','Touch'],'貓頭鷹靠敏銳聽覺夜間狩獵。'],
+['b','Eagles have a sharp sense of ___ to hunt while flying high in the sky.',['sight','hearing','touch','taste'],'老鷹視力極佳，高空也能找到獵物。'],
+['b','Some predators, like the cheetah, can ___ to catch their prey easily.',['run at high speeds','close their nostrils','roll into a ball','store water'],'獵豹靠高速奔跑追上獵物。'],
+['b','What do sharp teeth, strong jaws and claws help a tiger do?',['Tear the flesh of its prey and hold it tightly','Run faster','See at night','Hide from predators'],'尖牙撕肉，強壯的顎和爪牢牢抓住獵物。'],
+['b','How does camouflage help a predator?',['It blends in with its surroundings so it can sneak up on prey','It warns the prey','It helps it swim','It stores energy'],'偽裝讓掠食者融入環境、悄悄接近獵物。'],
+['b','King cobras and tarantulas use ___ to poison their prey.',['venom','spines','fur','scent'],'毒液（venom）。'],
+['b','Which statement is true about predators?',['Predators hunt other animals for food','Predators are hunted by every animal','Predators only eat plants','Predators never hide'],'掠食者獵殺其他動物為食。'],
+['a','A tiger waits in tall dry grass before attacking. Which adaptation is it using?',['Camouflage','Venom','Speed','Spines'],'老虎的條紋與乾草顏色相近，可偽裝靠近獵物。'],
+['a','Which predator adaptation is correctly matched?',['Owl – sharp hearing at night','Eagle – sharp hearing','Cheetah – venom','Tiger – hollow stem'],'貓頭鷹聽覺、老鷹視力、獵豹速度、老虎牙爪。'],
+['a','Which is an adaptation of prey rather than a predator?',['Eyes on the sides of the head for wider vision','Sharp teeth to tear flesh','Strong jaws and claws','Venom'],'眼睛長在頭兩側是獵物的適應特徵。'],
+['a','Which feature would help a predator catch prey at night?',['A sharp sense of hearing','Thick fur','A hollow stem','Waterproof leaves'],'像貓頭鷹一樣有敏銳聽覺。'],
+T('Predators need to hunt for food to survive.',true,'正確。'),
+T('Camouflage helps predators sneak up on their prey.',true,'正確。')
+].map(mk);
+Q.C2=[
+['b','Prey are adapted to ___.',['avoid being attacked or eaten by other animals','hunt other animals','store water','attract pollinators'],'獵物需要躲藏或逃跑，避免被吃掉。'],
+['b','How does the leafy seadragon avoid being seen?',['Its leaf-like body parts blend in with the plants underwater','It runs very fast','It rolls into a ball','It uses venom'],'葉海龍的葉狀身體與水中植物融為一體。'],
+['b','Rabbits and deer have large ears to ___.',['pick up sounds from every direction','keep warm','swim','store water'],'大耳朵可聽見各方向的聲音，及早發現危險。'],
+['b','Why do most prey have their eyes on the sides of their heads?',['To have a wider vision and spot approaching predators','To see better at night','To see only forward','To keep sand out'],'眼睛在兩側，視野更廣，能發現靠近的掠食者。'],
+['b','What do spines or hard shells do for prey?',['Protect them when attacked by a predator','Help them run','Help them hunt','Help them float'],'刺或硬殼是保護自己的外層。'],
+['b','What does a spiny anteater do when in danger?',['Rolls into a ball and displays its sharp spines to warn the predator','Runs very fast','Hides in a shell','Uses venom'],'刺蝟狀的針鼴把自己捲成球，亮出尖刺警告掠食者。'],
+['b','What does a tortoise do when in danger?',['Draws its head and limbs into its shell','Rolls into a ball with spines','Runs fast','Blends into leaves'],'烏龜把頭和四肢縮進殼裡。'],
+['b','Sharp senses help prey to ___.',['detect danger and run quickly away','tear flesh','poison predators','float on water'],'敏銳感官能偵測危險，再快速逃跑。'],
+['a','In the circles activity, green and red circles are scattered on grass. Which are harder to spot?',['Green circles','Red circles','Both are equally easy','Neither can be seen'],'綠色圓片與草地顏色接近，較難發現。'],
+['a','What does the circles activity show?',['The colour of prey can help protect them from predators','Red animals are faster','Predators cannot see colours','All prey are green'],'顏色與環境相近的獵物不易被發現。'],
+['a','Which adaptation can be used by both predators and prey?',['Camouflage','Venom','Strong jaws','Spines'],'捕食者與獵物都可能用偽裝。'],
+['a','Which adaptation helps prey run away from danger?',['Sharp senses to detect danger, then running quickly','Strong jaws','Hollow stems','Waterproof coats'],'先感覺到危險，再快速逃離。'],
+T('Most prey have their eyes at the front of their heads.',false,'多數獵物眼睛在頭的兩側，視野較寬。'),
+['a','Science at Work: why may animals die when forests are cleared?',['Their habitats change or are destroyed, and those that move may not be adapted to the new environment','They become faster','They find more food','They no longer need adaptations'],'人類活動改變或破壞棲地；搬走的動物不一定適應新環境。'],
+['a','Ecologists are studying the decrease in the number of large predators. What is a cause?',['Changes in their natural habitats','Too much food','Too many pollinators','Colder winters only'],'棲地改變使大型掠食者減少。']
+].map(mk);
+Q.C3=[
+T('Adaptations help animals and plants to survive in their environment.',true,'正確。'),
+T('The camel stores water in its hump.',false,'駝峰儲存的是脂肪，不是水。'),
+T('Animals can only use camouflage in the forest.',false,'偽裝可在各種環境，例如草原、海中。'),
+T('Some flowering plants give off a scent to attract other flowers.',false,'氣味是為了吸引傳粉者，不是其他花。'),
+T('Predators and prey may have similar adaptations to survive.',true,'例如兩者都可能用偽裝、敏銳感官。'),
+['b','Match: sharp senses help prey survive by ___.',['spotting and detecting approaching predators','warning the predators','avoiding being spotted by predators','tearing flesh'],'敏銳感官：偵測靠近的掠食者。'],
+['b','Match: the ability to camouflage helps prey survive by ___.',['avoiding being spotted by predators','warning the predators','spotting approaching predators','tearing flesh'],'偽裝：避免被發現。'],
+['b','Match: spines as an outer covering help prey survive by ___.',['warning the predators','avoiding being spotted','detecting predators','poisoning predators'],'棘刺：警告掠食者。'],
+['a','A brown bear’s natural habitat is a forest. Which feature makes the snowy Arctic an unsuitable habitat for it?',['Brown fur','Sharp claws','Sharp senses','Strong legs'],'棕色的毛在白雪中很顯眼，不易偽裝。'],
+['a','Which list contains only adaptations of predators and prey?',['Sharp senses, camouflage, venom, spines','Thick bark, hollow stem, scent, nectar','Gills, fins, hump, roots','Petals, scent, wings, bark'],'掠食者與獵物的適應特徵：敏銳感官、偽裝、毒液、棘刺。'],
+['a','Describe two adaptations in hot and cold environments. Which is correct?',['A camel stores fats in its hump; a polar bear has thick fur and a layer of fats','A camel has gills; a polar bear has a hollow stem','A cactus has fur; a polar bear has needle-like leaves','A camel has thick bark; a polar bear has webbed feet'],'熱環境：駝峰、針狀葉；冷環境：厚毛與脂肪、厚樹皮。'],
+['a','Which is an adaptation that helps both a camel and a polar bear survive in their environments?',['Closing nostrils','Webbed feet','Hollow stem','Waterproof leaves'],'兩者都能關鼻孔（駱駝防沙、北極熊潛水防進水）。'],
+['b','Adaptations are ___.',['characteristics that allow living things to survive in their environment','things that only plants have','things that only happen in winter','foods that animals eat'],'adaptations＝讓生物在環境中生存的特徵。']
+].map(mk);
+
+function circles(){return "";}
+function diagram(){return "";}
+function vtab(list,star){return '<div class="wrap"><table><tr><th>Word</th><th>Definition</th><th>中文</th><th>Example</th></tr>'+list.map(function(w){return '<tr><td><b>'+(star?'★ ':'')+w[0]+'</b></td><td>'+w[2]+'</td><td>'+w[1]+'</td><td>'+w[3].replace('e.g. ','')+'</td></tr>';}).join("")+'</table></div>';}
+function atab(rows){return '<div class="wrap"><table><tr><th>Living thing</th><th>Adaptation</th><th>How it helps</th></tr>'+rows.map(function(r){return '<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>';}).join("")+'</table></div>';}
+function notesHTML(){ var h=[];
+h.push('<h2>Objectives 學習目標</h2><div class="box"><ol><li><b>A</b> Describe how plants and animals are adapted to different environments; use science to support my points of view in discussions.</li><li><b>B</b> Describe how flowering plants are adapted to attract <b>pollinators</b> and promote <b>seed dispersal</b>.</li><li><b>C</b> Describe the adaptations of <b>predators and prey</b>; identify people who use science and describe how they use it.</li></ol></div>');
+h.push('<h2>★ Science Words 必背單字（4 個）</h2>'+vtab(V4,true));
+h.push('<h2>Word Boost 課文單字（12 個）</h2>'+vtab(VB,false));
+h.push('<h2>Opening 開場 (pp.34–35)</h2><div class="box"><b class="k">Chameleon picture</b> A chameleon is hidden among the leaves. It is hard to spot because it blends in with the plants; it needs to hide itself to stay safe. <span class="zh">變色龍藏在葉子裡，不易被發現——這就是 camouflage。</span><b class="k">Thinking cap</b> Why do animals living in different environments look so different? → Each is <b>adapted</b> to its own environment.<span class="zh">每種動物適應不同的環境，所以外形不同。</span></div>');
+h.push('<h2>A. Adapting to the Environment 適應環境</h2>');
+h.push('<div class="box"><b class="k">Let’s Explore (p.35)</b> Match a plant or animal to the environment it is suited to: <b>pond</b> (e.g. duck), <b>desert</b>, <b>polar area</b>. Can each live in the other environments? Discuss why or why not.<span class="zh">每種生物只適合自己的環境，換到別處可能無法生存。</span></div>');
+h.push('<div class="box"><b class="k">What are adaptations? (p.36)</b> Plants and animals are suited to live in different environments. <b>Adaptations</b> are characteristics they have that allow them to <b>survive</b> in an environment.<span class="zh">適應特徵＝讓生物在其環境中生存的特徵。</span></div>');
+h.push('<h2>Hot and dry environment 炎熱乾燥（pp.36–37）</h2><div class="box">There is <b>little water and food</b> available in a hot and dry environment such as a desert. Camels can go for long periods of time without water.</div>');
+h.push('<div class="ngrid"><div class="box"><h3>🐪 Camel 駱駝</h3><ul><li>Stores <b>fats</b> in its <b>hump</b> for extra energy → survives long periods without food.</li><li>Can <b>close its nostrils</b> to prevent breathing in sand.</li><li><b>Long eyelashes</b> keep sand from getting into its eyes.</li><li><b>Wide, padded feet</b> prevent it from sinking into the soft sand.</li></ul></div><div class="box"><h3>🌵 Cactus 仙人掌</h3><ul><li><b>Needle-like leaves</b> reduce water loss and protect it from being eaten by animals.</li><li>Very <b>thick, fleshy stem</b> stores water.</li><li><b>Long roots</b> spread out under the soil to absorb water and nutrients from a larger area.</li></ul></div></div>');
+h.push('<h2>Cold environment 寒冷環境（pp.38–39）</h2><div class="box">The North and South Poles are very cold. Most of the water is <b>frozen</b>, making food and water difficult to find. Polar bears live in the cold Arctic where snow covers the ground.</div>');
+h.push('<div class="ngrid"><div class="box"><h3>🐻‍❄️ Polar bear 北極熊</h3><ul><li><b>Thick fur</b> and a <b>layer of fats</b> under its skin <b>insulate</b> it → loses less heat, keeps warm.</li><li>Can <b>close its nostrils</b> when it swims → can stay underwater for a long time.</li><li><b>Large feet</b> with <b>thick, black pads</b> prevent it from slipping on ice.</li></ul></div><div class="box"><h3>🌳 Trees (shed leaves)</h3><ul><li><b>Thick bark</b> protects from the extreme cold.</li><li><b>Shed all leaves in winter</b> to reduce water loss.</li></ul></div><div class="box"><h3>🌲 Cone-shaped trees</h3><ul><li>Cone shape prevents <b>snow</b> from staying on them for long.</li><li>Do not shed leaves; <b>needle-like leaves</b> help reduce water loss.</li></ul></div></div>');
+h.push('<h2>Wet environment 潮濕水域（pp.40–41）</h2><div class="box">Many plants and animals live in or near water: <b>ponds, rivers, oceans and swamps</b>.</div>');
+h.push('<div class="ngrid"><div class="box"><h3>🐟 Fish</h3><ul><li><b>Long, narrow body</b> → swims faster.</li><li><b>Gills</b> → take in oxygen underwater.</li><li><b>Fins and a tail</b> → swim forward swiftly.</li></ul></div><div class="box"><h3>🦫 Beaver (swamp)</h3><ul><li><b>Waterproof coat</b> keeps it warm in cold water.</li><li><b>Webbed hind feet</b> and a <b>paddle-shaped tail</b> for swimming.</li></ul></div><div class="box"><h3>🪷 Water lily (pond)</h3><ul><li><b>Hollow stem</b> filled with air → stays afloat.</li><li><b>Broad waterproof leaves</b> → receive enough sunlight to make food.</li></ul></div><div class="box"><h3>🪲 Pond skater</h3><ul><li><b>Long paddle-like legs</b> help it <b>glide</b> over the surface of the water easily.</li></ul></div></div>');
+h.push('<div class="box"><b class="k">Tech Talk! (p.42)</b> Scientists look at adaptations to come up with new inventions. An <b>underwater glue</b> is modelled after how <b>mussels</b> have adapted to living underwater. It is used to fix cracks in aquariums and swimming pool floors.<span class="zh">貽貝在水下的附著方式啟發了水下膠水。</span></div>');
+h.push('<h2>Summary table 環境與適應整理</h2>'+atab([
+['Camel (hot, dry)','Hump with fats','Extra energy; survive long without food'],
+['Camel','Close nostrils · long eyelashes · wide padded feet','Keep sand out of nose and eyes; do not sink in sand'],
+['Cactus (hot, dry)','Needle-like leaves · fleshy stem · long roots','Reduce water loss, protect; store water; absorb water over a larger area'],
+['Polar bear (cold)','Thick fur + layer of fats · black foot pads · close nostrils','Insulates (less heat lost); no slipping on ice; stay underwater'],
+['Trees (cold)','Thick bark · shed leaves / cone shape + needle leaves','Protect from cold; reduce water loss; snow slides off'],
+['Fish (water)','Long narrow body · gills · fins and tail','Swim faster; take in oxygen; swim forward'],
+['Beaver (swamp)','Waterproof coat · webbed feet · paddle tail','Keeps warm; swimming'],
+['Water lily / pond skater','Hollow stem · waterproof leaves / paddle legs','Float; get sunlight / glide on water']]));
+h.push('<div class="box"><b class="k">Check Your Learning (p.42)</b> Describe two adaptations of plants and animals in hot and cold environments. I can describe how plants and animals are adapted to different environments, and use science to support my points of view in discussions.</div>');
+h.push('<h2>B. Adaptations of Flowering Plants 開花植物的適應（pp.43–46）</h2>');
+h.push('<div class="box"><b class="k">Let’s Explore (p.43)</b> Walk around the school garden: look closely at plants, list the animals you see and which part of the plant they are on, and think about <b>why</b> the animals are there (pollination, food).<span class="zh">觀察花園裡的動物出現在植物的哪個部位，並想想原因。</span></div>');
+h.push('<div class="box"><b class="k">Pollination 授粉 (p.44)</b> Insects and birds play an important role in pollinating flowers. <b>Pollinators</b> are animals that help transfer pollen from the <b>anther</b> of a flower to the <b>stigma</b> of the same or another flower.<ul><li>Some flowers have <b>brightly coloured petals</b> to attract insects and birds.</li><li>Some pollinators are attracted to the <b>scent or nectar</b> in the flowers.</li><li>Some flowers give off a <b>bad smell</b> to attract <b>flies or beetles</b>.</li><li>As pollinators travel from flower to flower, <b>pollen grains stick onto their bodies</b> and may land on another flower.</li></ul></div>');
+h.push('<h2>Seed dispersal 種子傳播 (pp.45–46)</h2><div class="box">Seeds need to be dispersed away from the parent plant so that they can grow healthily. Flowering plants have adaptations for seed dispersal.</div>');
+h.push('<div class="wrap"><table><tr><th>Dispersed by</th><th>Adaptation</th><th>Example</th></tr><tr><td><b>Wind</b></td><td>Light and feathery fruit; wing-like structures</td><td>Dandelion (carried over long distances); shorea (stays afloat in the air longer)</td></tr><tr><td><b>Water</b></td><td>Waterproof outer covering + hollow core → floats</td><td>Coconut</td></tr><tr><td><b>Animals (eaten)</b></td><td>Sweet, fleshy fruit; seeds left behind or passed out in droppings</td><td>Fruit eaten by a monkey or bird</td></tr><tr><td><b>Animals (carried)</b></td><td>Hooks or stiff hairs cling onto fur or feathers</td><td>Burrs carried away on animals</td></tr></table></div>');
+h.push('<div class="box"><b class="k">Check Your Learning (p.46)</b> How does a flowering plant attract pollinators? → Brightly coloured petals, scent, nectar (or a bad smell for flies and beetles). I can describe how flowering plants are adapted to attract pollinators and promote seed dispersal.</div>');
+h.push('<h2>C. Adaptations of Predators and Prey 掠食者與獵物（pp.47–51）</h2>');
+h.push('<div class="box"><b class="k">Thinking cap & Let’s Explore (p.47)</b> Tigers and zebras have stripes: what are they for? Activity: punch circles from red and green paper, scatter them on grass (they represent prey), then pretend to be predators and see how many you find in 30 seconds. <b>Green circles are harder to spot</b> on grass → the <b>colour of prey</b> can help protect them. Pick up all the circles afterwards to keep the garden clean.<span class="zh">與草地顏色相近的獵物較難被發現。活動後要撿回所有圓片。</span></div>');
+h.push('<h3 style="margin-top:14px">Predators 掠食者 (pp.48–50)</h3><div class="box">Predators need to hunt for food to survive. They are adapted to <b>detect, catch and kill</b> their prey.</div>');
+h.push('<div class="ngrid"><div class="box"><h3>👀 Sharp senses</h3>Owls – sharp <b>hearing</b> to hunt at night. Eagles – sharp <b>sight</b> to hunt while flying high.</div><div class="box"><h3>🐆 High speed</h3>Some predators (e.g. cheetah) run at high speeds to catch prey easily.</div><div class="box"><h3>🐅 Teeth, jaws, claws</h3>Sharp teeth tear flesh; strong jaws and claws hold prey tightly (tiger).</div><div class="box"><h3>🌾 Camouflage</h3>Blend in with surroundings so they can sneak up on prey (tiger in tall grass).</div><div class="box"><h3>🐍 Venom</h3>King cobra and tarantula use <b>venom</b> to poison their prey.</div></div>');
+h.push('<h3 style="margin-top:14px">Prey 獵物 (pp.50–51)</h3><div class="box">Prey need to <b>hide or run</b> from predators to survive. They are adapted to avoid being attacked or eaten.</div>');
+h.push('<div class="ngrid"><div class="box"><h3>🍃 Camouflage</h3>Leafy seadragon has leaf-like body parts to blend in with underwater plants.</div><div class="box"><h3>👂 Sharp senses & speed</h3>Rabbits and deer have <b>large ears</b> to pick up sounds from every direction; most prey have <b>eyes on the sides</b> of the head for a <b>wider vision</b>. They can run quickly away.</div><div class="box"><h3>🦔 Spines & shells</h3>Spiny anteater rolls into a ball and displays sharp spines to <b>warn</b> the predator. Tortoise draws its head and <b>limbs</b> into its shell.</div></div>');
+h.push('<div class="box"><b class="k">Science at Work (p.52)</b> Human activities such as <b>clearing forests</b> can change or destroy animal habitats. Some animals die; others move and may not be adapted to the new environment. <b>Ecologists</b> study the decrease in large predators around the world due to habitat changes. Think: what could be the impacts of a decreasing predator population? <span class="zh">棲地被破壞會影響動物生存；生態學家研究大型掠食者減少的影響。</span></div>');
+h.push('<div class="box"><b class="k">Check Your Learning (p.52)</b> List three ways in which predators and prey are adapted to survive (e.g. sharp senses, camouflage, speed / venom / spines). I can describe the adaptations of predators and prey, and identify people who use science and describe how they use it.</div>');
+h.push('<h2>Practice Worksheet 重點 (pp.53–54)</h2><div class="box"><ul><li>Adaptations help animals and plants survive. <b>True</b></li><li>The camel stores <b>fats</b> (not water) in its hump.</li><li>Camouflage works in many environments, not only forests.</li><li>Flowers give off scent to attract <b>pollinators</b>.</li><li>Predators and prey may have <b>similar</b> adaptations (e.g. camouflage, sharp senses).</li><li>Sharp senses → spot approaching predators · camouflage → avoid being spotted · spines → warn predators.</li><li>A <b>brown bear</b> is unsuited to the snowy Arctic because its <b>brown fur</b> is easy to spot.</li></ul></div>');
+return h.join("");
+}
+
+const ICONS = {
+  cactus: <>
+    <rect x="19" y="7" width="10" height="35" rx="5" fill="var(--primary-soft)"/>
+    <path d="M19 29 H12 V19 M29 25 H36 V15"/>
+    <path d="M6 42 H42"/>
+    <circle cx="24" cy="16" r="1.6" fill="var(--accent)" strokeWidth="1.6"/>
+  </>,
+  snow: <>
+    <path d="M24 5 V43 M7.5 14.5 L40.5 33.5 M7.5 33.5 L40.5 14.5"/>
+    <circle cx="24" cy="24" r="5" fill="var(--accent)"/>
+  </>,
+  fish: <>
+    <path d="M5 24 Q18 9 32 24 Q18 39 5 24 Z" fill="var(--primary-soft)"/>
+    <path d="M32 24 L43 14 V34 Z" fill="var(--accent)"/>
+    <circle cx="14" cy="22" r="1.8" fill="var(--ink)"/>
+  </>,
+  flower: <>
+    <g fill="var(--particle)">
+      <circle cx="24" cy="11" r="6"/><circle cx="36" cy="21" r="6"/><circle cx="31" cy="35" r="6"/><circle cx="17" cy="35" r="6"/><circle cx="12" cy="21" r="6"/>
+    </g>
+    <circle cx="24" cy="25" r="5.5" fill="var(--accent)"/>
+  </>,
+  leaf: <>
+    <path d="M24 42 C8 32 8 14 24 5 C40 14 40 32 24 42 Z" fill="var(--primary-soft)"/>
+    <path d="M24 8 V42 M24 22 L16 15 M24 31 L32 24"/>
+  </>,
+  eye: <>
+    <path d="M3 24 Q24 6 45 24 Q24 42 3 24 Z" fill="var(--card)"/>
+    <circle cx="24" cy="24" r="7.5" fill="var(--accent)"/>
+    <circle cx="24" cy="24" r="2.8" fill="var(--ink)"/>
+  </>,
+  shield: <>
+    <path d="M24 5 L40 11 V24 C40 33 33 40 24 44 C15 40 8 33 8 24 V11 Z" fill="var(--primary-soft)"/>
+    <path d="M17 24 L22 29 L31 19"/>
+  </>,
+  check: <>
+    <rect x="8" y="6" width="32" height="36" rx="4" fill="var(--card)"/>
+    <path d="M14 16 L17 19 L22 13 M14 30 L17 33 L22 27 M27 17 H34 M27 31 H34"/>
+  </>,
+
+  /* open book + star */
+  words: <>
+    <path d="M5 11 Q14 8 24 13 Q34 8 43 11 V37 Q34 34 24 39 Q14 34 5 37 Z" fill="var(--card)"/>
+    <path d="M24 13 V39"/>
+    <polygon points="14.5,17 16.4,21.2 21,21.7 17.6,24.8 18.6,29.3 14.5,27 10.4,29.3 11.4,24.8 8,21.7 12.6,21.2" fill="var(--accent)" strokeWidth="2"/>
+    <path d="M29 20 H38 M29 26 H38 M29 32 H35"/>
+  </>,
+  /* speech bubble */
+  wordboost: <>
+    <path d="M9 8 H39 A4 4 0 0 1 43 12 V28 A4 4 0 0 1 39 32 H25 L15 41 V32 H9 A4 4 0 0 1 5 28 V12 A4 4 0 0 1 9 8 Z" fill="var(--primary-soft)"/>
+    <path d="M13 17 H35 M13 24 H26"/>
+    <circle cx="36" cy="24" r="2.4" fill="var(--accent)" strokeWidth="2"/>
+  </>,
+  /* particle model tray */
+  particles: <>
+    <rect x="5" y="5" width="38" height="38" rx="7" fill="var(--card)"/>
+    <g fill="var(--particle)" strokeWidth="2">
+      <circle cx="15" cy="15" r="3.6"/><circle cx="25" cy="14" r="3.6"/><circle cx="34" cy="17" r="3.6"/>
+      <circle cx="13" cy="26" r="3.6"/><circle cx="23" cy="25" r="3.6"/><circle cx="33" cy="29" r="3.6"/>
+      <circle cx="17" cy="35" r="3.6"/><circle cx="28" cy="36" r="3.6"/>
+    </g>
+  </>,
+  /* evaporation: pool + rising vapour */
+  evap: <>
+    <path d="M5 34 Q11 29 17 34 T29 34 T41 34 H43 V43 H5 Z" fill="var(--primary-soft)"/>
+    <path d="M13 28 C9 24 17 21 13 16 S17 9 13 5" stroke="var(--primary)"/>
+    <path d="M24 26 C20 22 28 19 24 14 S28 7 24 3" stroke="var(--primary)"/>
+    <path d="M35 28 C31 24 39 21 35 16 S39 9 35 5" stroke="var(--primary)"/>
+  </>,
+  /* condensation: glass with droplets */
+  cond: <>
+    <path d="M13 9 H35 L32 40 Q31.8 43 29 43 H19 Q16.2 43 16 40 Z" fill="var(--primary-soft)"/>
+    <path d="M14.2 20 H33.8" />
+    <path d="M7 24 C5 27 4 28.5 4 30 A3 3 0 0 0 10 30 C10 28.5 9 27 7 24 Z" fill="var(--accent)" strokeWidth="2"/>
+    <path d="M41 14 C39 17 38 18.5 38 20 A3 3 0 0 0 44 20 C44 18.5 43 17 41 14 Z" fill="var(--accent)" strokeWidth="2"/>
+    <circle cx="24" cy="30" r="2" fill="var(--card)" strokeWidth="1.8"/>
+  </>,
+  /* fair test: beaker + thermometer */
+  fair: <>
+    <path d="M10 6 H28 M13 6 V20 L5 38 A3 3 0 0 0 7.8 42 H30.2 A3 3 0 0 0 33 38 L25 20 V6" fill="var(--card)"/>
+    <path d="M9.6 32 H28.4 L31 38 A1.4 1.4 0 0 1 29.8 40 H8.2 A1.4 1.4 0 0 1 7 38 Z" fill="var(--accent)" strokeWidth="2"/>
+    <circle cx="15" cy="35.5" r="1.4" fill="var(--card)" strokeWidth="1.5"/>
+    <path d="M38 8 V28 M35 28 A5 5 0 1 0 41 28 M38 14 V32" strokeWidth="2.2"/>
+    <circle cx="38" cy="34" r="3.2" fill="var(--particle)" strokeWidth="2"/>
+  </>,
+  /* key-points notebook */
+  notes: <>
+    <rect x="9" y="6" width="30" height="38" rx="4" fill="var(--card)"/>
+    <path d="M9 14 H5 M9 24 H5 M9 34 H5"/>
+    <path d="M16 15 H32 M16 22 H32 M16 29 H26"/>
+    <polygon points="34,30 35.3,33.2 38.8,33.5 36.1,35.7 37,39.2 34,37.3 31,39.2 31.9,35.7 29.2,33.5 32.7,33.2" fill="var(--accent)" strokeWidth="1.8"/>
+  </>
+};
+/* Masthead mascot: sprout */
+const Mascot = () => (
+  <svg viewBox="0 0 64 84" width="62" height="81" aria-hidden="true" className="bob" fill="none" stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M32 78 V38"/>
+    <path d="M32 50 C18 50 10 40 10 28 C24 28 32 36 32 50 Z" fill="var(--primary-soft)"/>
+    <path d="M32 40 C32 26 40 16 54 16 C54 30 46 40 32 40 Z" fill="var(--accent)"/>
+    <path d="M14 78 H50 L46 64 H18 Z" fill="var(--card)"/>
+    <g fill="var(--particle)" strokeWidth="1.8"><circle cx="20" cy="12" r="3"/><circle cx="44" cy="8" r="2.4"/><circle cx="52" cy="36" r="2.4"/></g>
+  </svg>
+);
+
+const SEC = {
+  A1:{ id:'A1', code:'A1', en:'Science Words',    zh:'必背單字',   desc:'4 個必背單字：定義、例子、中文',        icon:'words',     tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  A2:{ id:'A2', code:'A2', en:'Word Boost',       zh:'課文單字',   desc:'課文 Word Boost 12 個單字',            icon:'wordboost', tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  A3:{ id:'A3', code:'A3', en:'Hot & Dry',        zh:'炎熱乾燥環境', desc:'駱駝與仙人掌的適應特徵',              icon:'cactus',    tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  A4:{ id:'A4', code:'A4', en:'Cold Places',      zh:'寒冷環境',   desc:'北極熊與樹木的適應特徵',               icon:'snow',      tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  A5:{ id:'A5', code:'A5', en:'Wet Places',       zh:'潮濕水域',   desc:'魚、海狸、睡蓮、水黽與 Tech Talk',      icon:'fish',      tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  B1:{ id:'B1', code:'B1', en:'Pollination',      zh:'授粉',       desc:'開花植物如何吸引傳粉者',               icon:'flower',    tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  B2:{ id:'B2', code:'B2', en:'Seed Dispersal',   zh:'種子傳播',   desc:'風、水、動物如何傳播種子',             icon:'leaf',      tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  C1:{ id:'C1', code:'C1', en:'Predators',        zh:'掠食者',     desc:'感官、速度、牙爪、偽裝與毒液',          icon:'eye',       tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  C2:{ id:'C2', code:'C2', en:'Prey',             zh:'獵物',       desc:'偽裝、感官、棘刺與硬殼；棲地破壞',      icon:'shield',    tag:'選擇題', dir:`Choose the best answer. (1 point each)` },
+  C3:{ id:'C3', code:'C3', en:'Practice Worksheet', zh:'練習卷',   desc:'課本練習卷：是非、配對、棕熊',          icon:'check',     tag:'是非＋配對', dir:`Choose the best answer. (1 point each)` }
+};
+const ORDER = ['A1','A2','A3','A4','A5','B1','B2','C1','C2','C3'];
+const GROUPS = [
+  { tag:'PART A', title:'單字與適應環境 Vocabulary & Environments', sub:'先熟悉單字，再看熱、冷、水域中生物如何適應。', mods:['A1','A2','A3','A4','A5'] },
+  { tag:'PART B', title:'開花植物的適應 Flowering Plants',          sub:'吸引傳粉者，以及種子如何旅行。',               mods:['B1','B2'] },
+  { tag:'PART C', title:'掠食者與獵物 Predators & Prey',            sub:'掠食者與獵物的求生本領，加上課本練習卷。',     mods:['C1','C2','C3'] }
+];
+const FULLS = [
+  { key:'partA', tag:'FULL TEST · PART A', title:'Part A 完整挑戰', desc:'單字 + 熱、冷、水域適應', secs:['A1','A2','A3','A4','A5'] },
+  { key:'partB', tag:'FULL TEST · PART B', title:'Part B 完整挑戰', desc:'授粉 + 種子傳播',        secs:['B1','B2'] },
+  { key:'partC', tag:'FULL TEST · PART C', title:'Part C 完整挑戰', desc:'掠食者 + 獵物 + 練習卷',  secs:['C1','C2','C3'] }
+];
+const QS = {};
+ORDER.forEach(s => { QS[s] = Q[s].map((o,i) => ({ id:s+'-'+(i+1), no:i+1, type:'mc', pts:1, lv:o.lv, q:o.q, options:o.opts, ans:o.a, why:o.ex, dg:o.dg })); });
+const renderDiagram = dg => diagram(dg);
+
+const CFG = {
+  shuffle:true, keypoints:true, diagCaption:'LOOK CAREFULLY',
+  lsNotes:'adaptations:notes:v1', lsBest:'adaptations:best:v1',
+  hero:{ chip:'SCIENCE · CHAPTER 3', title:'Adaptations', sub:'適應 · Environments, flowering plants, predators & prey',
+         intro:'分成 10 個小單元，題目有基礎與進階兩種程度。可以先讀「重點整理」，答題後馬上看到對錯與中文解析，答錯的題目會自動收進錯題筆記。' },
+  gradeOf:(score,total) => {
+    const p = score/total*100;
+    if(score===total) return { k:'S', name:'Master Naturalist', zh:'自然大師', msg:'滿分！從沙漠到極地，從花朵到獵食者，你都掌握了。' };
+    if(p>=90) return { k:'A', name:'Wildlife Expert', zh:'野生動物達人', msg:'非常棒！只差一點點就滿分，翻一下錯題筆記，補上最後的小拼圖。' };
+    if(p>=80) return { k:'B', name:'Junior Ranger', zh:'小小巡守員', msg:'基礎很穩。把錯題筆記看過一遍，再挑戰一次，就有機會衝上 90 分。' };
+    if(p>=70) return { k:'C', name:'Nature Scout', zh:'自然偵察員', msg:'已經及格，還有進步空間。先讀重點整理與錯題解析，再重新挑戰。' };
+    return { k:'D', name:'Keep exploring!', zh:'繼續探索', msg:'別氣餒！每種生物都是慢慢適應環境的。看看重點整理，再試一次。' };
+  }
+};
+
+
+/* =====================================================================
+   SHARED LOGIC (same engine as the Inventor quiz)
+   ===================================================================== */
+const ptsOf = qs => qs.reduce((a,q)=>a+q.pts,0);
+const LETTERS = ['a','b','c','d'];
+const correctText = q => `${LETTERS[q.ans]}) ${q.options[q.ans]}`;
+const load = (k,d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } };
+const save = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+const shuffleQ = q => {
+  if(!CFG.shuffle || q.options.length < 3) return q;
+  const idx = q.options.map((_,i)=>i);
+  for(let i=idx.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
+  return {...q, options: idx.map(i=>q.options[i]), ans: idx.indexOf(q.ans)};
+};
+
+const QBY = {};
+ORDER.forEach(s => QS[s].forEach(q => { QBY[q.id] = { q, sec: SEC[s] }; }));
+
+const Icon = ({name, size=44}) => (
+  <svg viewBox="0 0 48 48" width={size} height={size} fill="none" stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {ICONS[name]}
+  </svg>
+);
+
+const Btn = React.forwardRef(({kind='primary', className='', ...p}, ref) => {
+  const base = 'inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold transition active:scale-[.98] disabled:opacity-40 ';
+  const k = kind==='primary' ? 'bg-primary text-primaryink hover:opacity-90'
+          : kind==='accent'  ? 'bg-accent text-accentink hover:opacity-90'
+          : 'border border-line bg-card text-ink hover:border-primary';
+  return <button ref={ref} {...p} className={base + k + ' ' + className} />;
+});
+const Chip = ({children, className=''}) =>
+  <span className={'inline-block rounded-md px-2 py-1 font-mono text-xs tracking-wide ' + className}>{children}</span>;
+const LvChip = ({lv}) => lv ? (
+  <Chip className={lv==='b' ? 'bg-primarysoft text-primary' : 'bg-accentsoft text-accenttext'}>{lv==='b' ? '基礎' : '進階'}</Chip>
+) : null;
+
+/* Feedback panel under a checked question */
+function Feedback({q, s}) {
+  const ok = s.status==='right';
+  const tone = ok ? {box:'border-good bg-goodsoft', txt:'text-good', ic:'✓', t:'答對了！'}
+                  : {box:'border-bad bg-badsoft',  txt:'text-bad',  ic:'✕', t:'答錯了'};
+  return (
+    <div className="rise mt-5 flex flex-col gap-4">
+      <div className={'flex items-center gap-3 rounded-2xl border-2 px-4 py-3 ' + tone.box}>
+        <span className={'flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-lg font-bold ' + tone.txt}>{tone.ic}</span>
+        <div className="min-w-0">
+          <div className={'font-display text-lg font-extrabold ' + tone.txt}>{tone.t}</div>
+          <div className="text-sm text-ink">得 {s.pts} / {q.pts} 分{!ok && <span>　正確答案：<b className="break-words">{correctText(q)}</b></span>}</div>
+        </div>
+      </div>
+      <div className="rounded-2xl border border-line bg-card p-4">
+        <div className="mb-1 font-mono text-xs tracking-wide text-muted">詳細解析</div>
+        <p className="text-ink leading-7">{q.why}</p>
+      </div>
+    </div>
+  );
+}
+
+function NoteCard({q, sec, yours, count, onRemove}) {
+  return (
+    <div className="rounded-2xl border border-line bg-card p-4">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <Chip className="bg-primarysoft text-primary">{sec.code} · Q{q.no}</Chip>
+        <LvChip lv={q.lv}/>
+        {count>1 && <span className="text-xs text-muted">答錯 {count} 次</span>}
+      </div>
+      <p className="break-words font-medium leading-7">{q.q}</p>
+      {q.dg && <div className="diagbox my-3" dangerouslySetInnerHTML={{__html: renderDiagram(q.dg)}}/>}
+      {yours && <p className="mt-2 break-words text-sm"><span className="text-muted">你的答案：</span><span className="text-bad">{yours}</span></p>}
+      <p className="mt-1 break-words text-sm"><span className="text-muted">正確答案：</span><b className="text-good">{correctText(q)}</b></p>
+      <p className="mt-3 text-sm leading-6 text-ink">{q.why}</p>
+      {onRemove && <Btn kind="ghost" className="mt-3 !py-2 text-sm" onClick={onRemove}>已學會，從筆記移除</Btn>}
+    </div>
+  );
+}
+
+function SegBar({parts, flat, st, idx}) {
+  const curId = flat[idx] && flat[idx].sec.id;
+  return (
+    <div className="flex gap-1.5" role="progressbar" aria-valuemin="0" aria-valuemax={flat.length}
+         aria-valuenow={flat.filter(x => st[x.q.id] && st[x.q.id].checked).length}>
+      {parts.map(p => {
+        const done = p.qs.filter(q => st[q.id] && st[q.id].checked).length;
+        const cur = curId === p.sec.id;
+        return (
+          <div key={p.sec.id} style={{flex: p.qs.length}} className="min-w-0">
+            <div className="h-2.5 overflow-hidden rounded-full bg-soft">
+              <div className="h-full rounded-full bg-accent transition-all duration-300" style={{width: (done/p.qs.length*100) + '%'}}/>
+            </div>
+            {parts.length>1 && <div className={'mt-1 truncate font-mono text-[10px] ' + (cur ? 'font-semibold text-ink' : 'text-muted')}>{p.sec.code}</div>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Quiz({session, onHome, onRecord, onFinish, onNotes}) {
+  const { parts, title } = session;
+  const flat = useMemo(() => parts.flatMap(p => p.qs.map(q => ({q, sec:p.sec}))), [parts]);
+  const [idx, setIdx] = useState(0);
+  const [st, setSt] = useState({});
+  const [fin, setFin] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const nextRef = useRef(null);
+
+  const total = ptsOf(flat.map(x => x.q));
+  const score = flat.reduce((a,x) => a + ((st[x.q.id] && st[x.q.id].pts) || 0), 0);
+  const answered = flat.filter(x => st[x.q.id] && st[x.q.id].checked).length;
+  const cur = flat[idx]; const q = cur.q, sec = cur.sec, s = st[q.id] || {};
+
+  const patch = (id,o) => setSt(prev => ({...prev, [id]: {...(prev[id]||{}), ...o}}));
+  const pickMC = i => {
+    if(s.checked) return;
+    const status = i===q.ans ? 'right' : 'wrong';
+    patch(q.id, {checked:true, status, pts: status==='right' ? q.pts : 0, value:q.options[i], pick:i});
+    onRecord(q, status, q.options[i]);
+  };
+  const next = () => { if(idx < flat.length-1) setIdx(idx+1); else { setFin(true); onFinish(session.key, score, total); } };
+
+  useEffect(() => { try { window.scrollTo({top:0}); } catch(e){} }, [idx, fin]);
+  useEffect(() => {
+    if(!s.checked) return;
+    const t = setTimeout(() => { try { nextRef.current && nextRef.current.focus({preventScroll:true}); } catch(e){} }, 150);
+    return () => clearTimeout(t);
+  }, [s.checked, idx]);
+
+  if(fin) {
+    const g = CFG.gradeOf(score,total);
+    const pct = Math.round(score/total*100);
+    const wrong = flat.filter(x => st[x.q.id] && st[x.q.id].status !== 'right');
+    return (
+      <div className="rise pb-10 pt-6">
+        <div className="blueprint rounded-3xl border border-line p-6 text-center">
+          <Chip className="bg-primarysoft text-primary">{title}</Chip>
+          <div className="mt-4 font-display text-7xl font-extrabold leading-none">{score}<span className="text-3xl text-muted"> / {total}</span></div>
+          <div className="mt-2 text-lg text-muted">{pct}%</div>
+          <div className="mx-auto mt-5 inline-flex items-center gap-3 rounded-2xl bg-accent px-5 py-3 text-accentink">
+            <span className="font-display text-3xl font-extrabold">{g.k}</span>
+            <span className="text-left leading-tight"><span className="block font-display text-lg font-extrabold">{g.name}</span><span className="text-sm font-medium">{g.zh}</span></span>
+          </div>
+          <p className="mx-auto mt-4 max-w-md text-ink">{g.msg}</p>
+          <div className="mx-auto mt-5 max-w-xl overflow-x-auto"><div className="grid grid-cols-5 gap-1 text-center font-mono text-[11px] text-muted" style={{minWidth:'420px'}}>
+            {[['100%',score===total],['99-90%',pct>=90&&score<total],['89-80%',pct>=80&&pct<90],['79-70%',pct>=70&&pct<80],['Below 69%',pct<70]].map(([l,on]) =>
+              <div key={l} className={'rounded-lg border px-1 py-1.5 ' + (on ? 'border-accent bg-accentsoft font-bold text-accenttext' : 'border-line bg-card')}>{l}</div>)}
+          </div></div>
+        </div>
+
+        <div className="mt-5 rounded-2xl border border-line bg-card p-5">
+          <h2 className="font-display text-lg font-extrabold">各單元得分</h2>
+          <div className="mt-3 flex flex-col gap-3">
+            {parts.map(p => {
+              const got = p.qs.reduce((a,q) => a + ((st[q.id]&&st[q.id].pts)||0), 0), tot = ptsOf(p.qs);
+              return (<div key={p.sec.id}>
+                <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
+                  <span className="min-w-0 truncate"><b>{p.sec.code}</b> <span className="text-muted">{p.sec.zh}</span></span>
+                  <span className="font-mono font-semibold">{got}/{tot}</span>
+                </div>
+                <div className="h-2.5 overflow-hidden rounded-full bg-soft"><div className="h-full rounded-full bg-accent" style={{width:(got/tot*100)+'%'}}/></div>
+              </div>);
+            })}
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <Btn kind="accent" className="flex-1" onClick={() => session.retry()}>重新挑戰</Btn>
+          <Btn kind="ghost" className="flex-1" onClick={onHome}>回首頁選單元</Btn>
+          <Btn kind="ghost" className="flex-1" onClick={onNotes}>全部錯題筆記</Btn>
+        </div>
+
+        <h2 className="mt-9 font-display text-xl font-extrabold">本次錯題筆記 <span className="text-base font-semibold text-muted">（{wrong.length} 題）</span></h2>
+        {wrong.length===0
+          ? <p className="mt-3 rounded-2xl border border-good bg-goodsoft p-4 text-good">這次沒有錯題，太厲害了！</p>
+          : <div className="mt-3 flex flex-col gap-3">{wrong.map(x => <NoteCard key={x.q.id} q={x.q} sec={x.sec} yours={st[x.q.id].value}/>)}</div>}
+      </div>
+    );
+  }
+
+  return (
+    <div className="pb-10">
+      <header className="sticky z-20 bg-bg pb-3 pt-3" style={{top:'env(safe-area-inset-top,0px)'}}>
+        <div className="flex items-center justify-between gap-3">
+          <button onClick={() => setLeaving(true)} className="rounded-lg px-2 py-1 text-sm font-semibold text-muted hover:text-ink">← 離開</button>
+          <div className="min-w-0 flex-1 truncate text-center font-display font-extrabold">{title}</div>
+          <div className="font-mono text-sm"><b>{score}</b><span className="text-muted">/{total}</span></div>
+        </div>
+        <div className="mt-3"><SegBar parts={parts} flat={flat} st={st} idx={idx}/></div>
+        <div className="mt-1 flex justify-between text-xs text-muted"><span>第 {idx+1} / {flat.length} 題</span><span>已作答 {answered} 題</span></div>
+      </header>
+
+      {leaving && (
+        <div className="rise mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-bad bg-badsoft p-3 text-sm">
+          <span className="text-ink">確定要離開嗎？目前的作答進度不會保留。</span>
+          <span className="flex gap-2"><Btn kind="ghost" className="!px-3 !py-1.5 text-sm" onClick={() => setLeaving(false)}>繼續作答</Btn><Btn className="!px-3 !py-1.5 text-sm" onClick={onHome}>離開</Btn></span>
+        </div>
+      )}
+
+      <div key={q.id} className="rise rounded-3xl border border-line bg-card p-5 sm:p-7">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <Chip className="bg-primarysoft text-primary">{sec.code}</Chip>
+          <span className="text-sm font-semibold">{sec.zh}</span>
+          <span className="text-sm text-muted">· Q{q.no} · {q.pts} 分</span>
+          <LvChip lv={q.lv}/>
+        </div>
+        <p className="mb-4 text-sm italic text-muted">{sec.dir}</p>
+
+        {q.dg && (
+          <div className="mb-5 text-center">
+            <div className="diagbox mx-auto" dangerouslySetInnerHTML={{__html: renderDiagram(q.dg)}}/>
+            <div className="mt-2 font-mono text-xs tracking-wide text-muted">{CFG.diagCaption}</div>
+          </div>
+        )}
+
+        <p className="text-xl font-medium leading-snug break-words">{q.q}</p>
+
+        <div className="mt-5 flex flex-col gap-2.5">
+          {q.options.map((o,i) => {
+            const picked = s.pick===i, isAns = i===q.ans;
+            let cls = 'border-line bg-card hover:border-primary';
+            if(s.checked) cls = isAns ? 'border-good bg-goodsoft' : picked ? 'border-bad bg-badsoft' : 'border-line bg-card opacity-60';
+            return (
+              <button key={i} onClick={() => pickMC(i)} aria-pressed={picked}
+                className={'flex w-full items-start gap-3 rounded-xl border-2 px-4 py-3 text-left transition ' + cls}>
+                <span className={'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-sm font-semibold ' + (s.checked && isAns ? 'border-good bg-good text-card' : s.checked && picked ? 'border-bad bg-bad text-card' : 'border-line')}>{LETTERS[i]}</span>
+                <span className="min-w-0 flex-1 break-words leading-snug">{o}</span>
+                {s.checked && isAns && <span className="font-bold text-good">✓</span>}
+                {s.checked && picked && !isAns && <span className="font-bold text-bad">✕</span>}
+              </button>
+            );
+          })}
+        </div>
+
+        {s.checked && <Feedback q={q} s={s}/>}
+      </div>
+
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <Btn kind="ghost" onClick={() => setIdx(idx-1)} disabled={idx===0}>← 上一題</Btn>
+        {s.checked
+          ? <Btn kind="accent" onClick={next} ref={nextRef}>{idx<flat.length-1 ? '下一題 →' : '完成，查看成績'}</Btn>
+          : <span className="text-sm text-muted">點選一個選項，馬上看結果</span>}
+      </div>
+    </div>
+  );
+}
+
+function UnitCard({sec, best, onStart}) {
+  const qs = QS[sec.id], b = best[sec.id];
+  const bn = qs.filter(q => q.lv==='b').length;
+  return (
+    <button onClick={onStart} className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-4 text-left transition hover:border-primary active:scale-[.99]">
+      <div className="flex items-center justify-between gap-2">
+        <Chip className="bg-primarysoft text-primary">{sec.code}</Chip>
+        <span className="text-xs text-muted">{sec.tag}</span>
+      </div>
+      <div className="flex items-start gap-3">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primarysoft"><Icon name={sec.icon} size={40}/></div>
+        <div className="min-w-0">
+          <div className="font-display text-lg font-extrabold leading-snug">{sec.en}</div>
+          <div className="text-sm text-muted">{sec.desc}</div>
+        </div>
+      </div>
+      <div className="mt-auto flex items-center justify-between text-sm">
+        <span className="text-muted">{qs.length} 題{bn>0 && bn<qs.length ? `（基礎 ${bn}／進階 ${qs.length-bn}）` : ''}</span>
+        {b ? <span className="font-semibold text-good">最佳 {b.score}/{b.total}</span> : <span className="text-muted">尚未挑戰</span>}
+      </div>
+    </button>
+  );
+}
+
+function FullCard({f, best, onStart}) {
+  const qs = f.secs.flatMap(s => QS[s]);
+  return (
+    <section className="rounded-3xl border-2 border-accent bg-card p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
+          <Chip className="bg-accentsoft text-accenttext">{f.tag}</Chip>
+          <h2 className="mt-2 font-display text-2xl font-extrabold">{f.title}</h2>
+          <p className="mt-1 text-sm text-muted">{f.desc} · {qs.length} 題 · 共 {ptsOf(qs)} 分</p>
+          {best && <p className="mt-1 text-sm font-semibold text-good">最佳成績 {best.score}/{best.total}</p>}
+        </div>
+        <Btn kind="accent" onClick={onStart}>開始挑戰</Btn>
+      </div>
+    </section>
+  );
+}
+
+function Home({best, noteCount, start, openNotes, practiceNotes, openKey}) {
+  return (
+    <div className="pb-10 pt-6">
+      <div className="blueprint relative overflow-hidden rounded-3xl border border-line p-6 sm:p-8">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <Chip className="bg-primarysoft text-primary">{CFG.hero.chip}</Chip>
+            <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight sm:text-5xl" style={{textWrap:'balance'}}>{CFG.hero.title}</h1>
+            <p className="mt-2 text-muted">{CFG.hero.sub}</p>
+          </div>
+          <div className="shrink-0"><Mascot/></div>
+        </div>
+        <p className="mt-5 max-w-lg text-ink">{CFG.hero.intro}</p>
+      </div>
+
+      {CFG.keypoints && (
+        <button onClick={openKey} className="mt-6 flex w-full items-center gap-4 rounded-2xl border border-line bg-card p-4 text-left transition hover:border-primary active:scale-[.99]">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accentsoft"><Icon name="notes" size={40}/></div>
+          <div className="min-w-0">
+            <Chip className="bg-accentsoft text-accenttext">KEY POINTS</Chip>
+            <div className="mt-1 font-display text-lg font-extrabold">重點整理</div>
+            <div className="text-sm text-muted">先看課文重點與單字，再做題目</div>
+          </div>
+        </button>
+      )}
+
+      <div className="mt-6 flex flex-col gap-3">
+        {FULLS.map(f => <FullCard key={f.key} f={f} best={best[f.key]} onStart={() => start({key:f.key, title:f.title, secs:f.secs})}/>)}
+      </div>
+
+      {GROUPS.map(g => (
+        <div key={g.tag}>
+          <h2 className="mt-8 font-display text-xl font-extrabold">{g.title}</h2>
+          <p className="text-sm text-muted">{g.sub}</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {g.mods.map(s => <UnitCard key={s} sec={SEC[s]} best={best} onStart={() => start({key:s, title:SEC[s].code + ' ' + SEC[s].en, secs:[s]})}/>)}
+          </div>
+        </div>
+      ))}
+
+      <section className="mt-8 rounded-2xl border border-line bg-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="font-display text-xl font-extrabold">錯題筆記</h2>
+            <p className="text-sm text-muted">{noteCount>0 ? `目前收藏 ${noteCount} 題，答對後可從筆記移除。` : '還沒有錯題。答錯的題目會自動收進來。'}</p>
+          </div>
+          <div className="flex gap-2">
+            <Btn kind="ghost" onClick={openNotes}>查看筆記</Btn>
+            <Btn onClick={practiceNotes} disabled={noteCount===0}>只重練錯題</Btn>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function KeyPoints({onBack, start}) {
+  return (
+    <div className="pb-10 pt-6">
+      <button onClick={onBack} className="mb-3 rounded-lg px-2 py-1 text-sm font-semibold text-muted hover:text-ink">← 回首頁</button>
+      <div className="blueprint rounded-3xl border border-line p-6">
+        <Chip className="bg-accentsoft text-accenttext">KEY POINTS</Chip>
+        <h1 className="mt-2 font-display text-3xl font-extrabold">重點整理</h1>
+        <p className="mt-1 text-muted">先把重點看過一遍，再到首頁挑戰各單元。</p>
+      </div>
+      <div className="nt mt-4" dangerouslySetInnerHTML={{__html: notesHTML()}}/>
+      <h2 className="mt-8 font-display text-xl font-extrabold">看完重點，開始測驗</h2>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {ORDER.map(s => <Btn key={s} kind="ghost" className="!justify-start text-left" onClick={() => start({key:s, title:SEC[s].code + ' ' + SEC[s].en, secs:[s]})}>
+          <Icon name={SEC[s].icon} size={30}/><span className="min-w-0 truncate">{SEC[s].code} {SEC[s].en}</span></Btn>)}
+      </div>
+    </div>
+  );
+}
+
+function Notebook({notes, onBack, onRemove, onClear, onPractice}) {
+  const ids = Object.keys(notes).filter(id => QBY[id]);
+  const [confirmClear, setConfirmClear] = useState(false);
+  return (
+    <div className="pb-10 pt-6">
+      <button onClick={onBack} className="mb-3 rounded-lg px-2 py-1 text-sm font-semibold text-muted hover:text-ink">← 回首頁</button>
+      <div className="blueprint rounded-3xl border border-line p-6">
+        <h1 className="font-display text-3xl font-extrabold">錯題筆記</h1>
+        <p className="mt-1 text-muted">共 {ids.length} 題。先讀解析，再按「只重練錯題」。</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Btn onClick={onPractice} disabled={ids.length===0}>只重練錯題</Btn>
+          {!confirmClear
+            ? <Btn kind="ghost" onClick={() => setConfirmClear(true)} disabled={ids.length===0}>清空筆記</Btn>
+            : <><Btn kind="ghost" onClick={() => setConfirmClear(false)}>取消</Btn><Btn className="!bg-bad" onClick={() => { onClear(); setConfirmClear(false); }}>確定清空</Btn></>}
+        </div>
+      </div>
+      {ids.length===0 && <p className="mt-6 rounded-2xl border border-line bg-card p-5 text-muted">目前沒有錯題。去挑戰一個單元，答錯的題目會自動出現在這裡。</p>}
+      {ORDER.map(s => {
+        const list = QS[s].filter(q => notes[q.id]);
+        if(!list.length) return null;
+        return (
+          <section key={s} className="mt-7">
+            <h2 className="font-display text-lg font-extrabold">{SEC[s].code} <span className="text-base font-semibold text-muted">{SEC[s].zh}</span></h2>
+            <div className="mt-3 flex flex-col gap-3">
+              {list.map(q => <NoteCard key={q.id} q={q} sec={SEC[s]} yours={notes[q.id].last} count={notes[q.id].n} onRemove={() => onRemove(q.id)}/>)}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function App() {
+  const [view, setView] = useState('home');
+  const [session, setSession] = useState(null);
+  const [notes, setNotes] = useState(() => load(CFG.lsNotes, {}));
+  const [best, setBest] = useState(() => load(CFG.lsBest, {}));
+  useEffect(() => { save(CFG.lsNotes, notes); }, [notes]);
+  useEffect(() => { save(CFG.lsBest, best); }, [best]);
+
+  const begin = (cfg) => {
+    const run = (n) => {
+      const parts = cfg.secs.map(s => ({ sec:SEC[s], qs: (cfg.only ? QS[s].filter(q => cfg.only[q.id]) : QS[s]).map(shuffleQ) })).filter(p => p.qs.length);
+      setSession({ ...cfg, parts, runId:n, retry: () => run(n+1) });
+    };
+    run(1); setView('quiz');
+  };
+  const start = (cfg) => begin({ mode:'unit', ...cfg });
+  const practiceNotes = () => begin({ key:'notes', title:'錯題重練', mode:'notes', secs:ORDER, only:notes });
+
+  const onRecord = (q, status, yours) => {
+    if(status !== 'right') setNotes(n => ({...n, [q.id]: { n:((n[q.id]&&n[q.id].n)||0)+1, last:yours, at:Date.now() }}));
+    else if(session && session.mode==='notes') setNotes(n => { const c={...n}; delete c[q.id]; return c; });
+  };
+  const onFinish = (key, score, total) => {
+    if(key==='notes') return;
+    setBest(b => (!b[key] || score/total > b[key].score/b[key].total) ? {...b, [key]:{score,total}} : b);
+  };
+  const removeNote = id => setNotes(n => { const c={...n}; delete c[id]; return c; });
+  const count = Object.keys(notes).filter(id => QBY[id]).length;
+
+  if(view==='quiz' && session) return <Quiz key={session.runId + session.key} session={session} onHome={() => setView('home')} onRecord={onRecord} onFinish={onFinish} onNotes={() => setView('notes')}/>;
+  if(view==='notes') return <Notebook notes={notes} onBack={() => setView('home')} onRemove={removeNote} onClear={() => setNotes({})} onPractice={practiceNotes}/>;
+  if(view==='key') return <KeyPoints onBack={() => setView('home')} start={start}/>;
+  return <Home best={best} noteCount={count} start={start} openNotes={() => setView('notes')} practiceNotes={practiceNotes} openKey={() => setView('key')}/>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+
+</script>
+</body>
+</html>
